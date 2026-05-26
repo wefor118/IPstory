@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI MV Studio｜AI MV 製作招商網站</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f7c76b;
+      --violet: #8b5cf6;
+      --cyan: #38bdf8;
+      --deep: #070716;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: var(--deep);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .video-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -4;
+      filter: brightness(0.52) saturate(1.18) contrast(1.08);
+    }
+
+    .video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, .38), transparent 34%),
+        radial-gradient(circle at 78% 22%, rgba(56, 189, 248, .26), transparent 32%),
+        radial-gradient(circle at 45% 90%, rgba(247, 199, 107, .18), transparent 35%),
+        linear-gradient(180deg, rgba(7, 7, 22, .42) 0%, rgba(7, 7, 22, .78) 74%, rgba(7, 7, 22, .98) 100%);
+      pointer-events: none;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      opacity: .18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.35'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .grid-line {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 82%);
+      pointer-events: none;
+    }
+
+    .glass {
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 24px 90px rgba(0,0,0,.28);
+      backdrop-filter: blur(22px);
+    }
+
+    .soft-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.055));
+      border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(18px);
+      transition: transform .35s ease, border-color .35s ease, background .35s ease;
+    }
+
+    .soft-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(247,199,107,.58);
+      background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.075));
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #fff 0%, #f7c76b 36%, #a78bfa 68%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .shine-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shine-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
+      transform: skewX(-18deg);
+      animation: shine 3.8s ease-in-out infinite;
+    }
+
+    @keyframes shine {
+      0%, 38% { left: -120%; }
+      62%, 100% { left: 130%; }
+    }
+
+    .floating {
+      animation: floating 5.4s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .marquee {
+      display: flex;
+      gap: 24px;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .section-blur {
+      background: linear-gradient(180deg, rgba(7,7,22,.64), rgba(7,7,22,.92));
+    }
+  </style>
+</head>
+<body>
+  <!--
+    使用方式：
+    1. 將 YOUR_VIDEO_URL.mp4 換成你的影片連結。
+    2. 影片建議使用 mp4，並確認伺服器允許跨站播放。
+    3. muted + autoplay + playsinline 是瀏覽器允許自動播放的關鍵。
+  -->
+  <video class="video-bg" autoplay muted loop playsinline preload="auto" poster="">
+    <source src="YOUR_VIDEO_URL.mp4" type="video/mp4" />
+    您的瀏覽器不支援背景影片播放。
+  </video>
+  <div class="video-overlay"></div>
+  <div class="noise"></div>
+  <div class="grid-line"></div>
+
+  <header class="fixed top-0 left-0 right-0 z-50 px-5 py-4">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between rounded-full glass px-5 py-3">
+      <a href="#" class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-lg font-black text-amber-200">MV</span>
+        <span class="text-sm font-bold tracking-[.18em] text-white/90">AI MV STUDIO</span>
+      </a>
+      <div class="hidden items-center gap-8 text-sm text-white/75 md:flex">
+        <a href="#service" class="hover:text-white">服務內容</a>
+        <a href="#advantage" class="hover:text-white">合作優勢</a>
+        <a href="#process" class="hover:text-white">製作流程</a>
+        <a href="#contact" class="hover:text-white">立即洽詢</a>
+      </div>
+      <a href="#contact" class="rounded-full bg-white px-5 py-2 text-sm font-bold text-slate-950 transition hover:bg-amber-200">招商合作</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="relative flex min-h-screen items-center px-5 pt-28">
+      <div class="mx-auto grid max-w-7xl items-center gap-12 py-20 lg:grid-cols-[1.1fr_.9fr]">
+        <div>
+          <div class="mb-6 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white/80 backdrop-blur-xl">
+            <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+            AI 影像生成 × 音樂敘事 × 品牌招商
+          </div>
+          <h1 class="max-w-5xl text-5xl font-black leading-tight tracking-tight md:text-7xl lg:text-8xl">
+            讓一首歌，變成<br />
+            <span class="gradient-text">可以招商的視覺作品</span>
+          </h1>
+          <p class="mt-7 max-w-2xl text-lg leading-8 text-white/78 md:text-xl">
+            我們協助音樂人、品牌與企劃團隊，用 AI MV 打造高記憶度的影像內容，從概念、分鏡、角色視覺到成片輸出，讓作品不只是影片，而是具備宣傳、合作與商業延伸價值的內容資產。
+          </p>
+          <div class="mt-10 flex flex-col gap-4 sm:flex-row">
+            <a href="#contact" class="shine-btn rounded-full bg-gradient-to-r from-amber-200 via-yellow-300 to-cyan-200 px-8 py-4 text-center text-base font-black text-slate-950 shadow-2xl shadow-amber-500/20 transition hover:scale-[1.02]">
+              預約招商提案
+            </a>
+            <a href="#service" class="rounded-full border border-white/25 bg-white/10 px-8 py-4 text-center text-base font-bold text-white backdrop-blur-xl transition hover:bg-white/18">
+              查看製作服務
+            </a>
+          </div>
+          <div class="mt-12 grid max-w-2xl grid-cols-3 gap-4 text-center">
+            <div class="rounded-3xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl">
+              <div class="text-3xl font-black text-amber-200">01</div>
+              <div class="mt-1 text-xs text-white/65">概念企劃</div>
+            </div>
+            <div class="rounded-3xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl">
+              <div class="text-3xl font-black text-cyan-200">02</div>
+              <div class="mt-1 text-xs text-white/65">AI 影像製作</div>
+            </div>
+            <div class="rounded-3xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl">
+              <div class="text-3xl font-black text-violet-200">03</div>
+              <div class="mt-1 text-xs text-white/65">招商包裝</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating relative hidden lg:block">
+          <div class="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-amber-300/25 via-violet-500/20 to-cyan-300/25 blur-3xl"></div>
+          <div class="relative overflow-hidden rounded-[3rem] border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-2xl">
+            <div class="aspect-[4/5] rounded-[2.4rem] border border-white/15 bg-gradient-to-br from-white/18 to-white/5 p-6">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-white/15 px-4 py-2 text-xs font-bold text-white/75">LIVE PREVIEW</span>
+                <span class="rounded-full bg-rose-400/90 px-3 py-1 text-xs font-bold">REC</span>
+              </div>
+              <div class="mt-20 space-y-4">
+                <div class="h-3 w-4/5 rounded-full bg-white/50"></div>
+                <div class="h-3 w-2/3 rounded-full bg-white/25"></div>
+                <div class="h-3 w-5/6 rounded-full bg-white/25"></div>
+              </div>
+              <div class="mt-16 grid grid-cols-2 gap-4">
+                <div class="h-32 rounded-3xl bg-gradient-to-br from-amber-200/70 to-white/10"></div>
+                <div class="h-32 rounded-3xl bg-gradient-to-br from-cyan-200/60 to-white/10"></div>
+                <div class="h-32 rounded-3xl bg-gradient-to-br from-violet-300/60 to-white/10"></div>
+                <div class="h-32 rounded-3xl bg-gradient-to-br from-rose-300/60 to-white/10"></div>
+              </div>
+              <div class="mt-8 rounded-3xl border border-white/15 bg-black/25 p-5">
+                <p class="text-sm font-bold text-white">Brand Storyline Generated</p>
+                <p class="mt-2 text-sm leading-6 text-white/62">Music visual identity, sponsor deck, social cutdown, campaign landing page.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-blur overflow-hidden py-8">
+      <div class="marquee text-sm font-bold tracking-[.24em] text-white/38">
+        <span>AI MUSIC VIDEO</span><span>BRAND CAMPAIGN</span><span>VISUAL STORYTELLING</span><span>SPONSORSHIP DECK</span><span>SHORT VIDEO CUTDOWN</span><span>IP VISUAL SYSTEM</span>
+        <span>AI MUSIC VIDEO</span><span>BRAND CAMPAIGN</span><span>VISUAL STORYTELLING</span><span>SPONSORSHIP DECK</span><span>SHORT VIDEO CUTDOWN</span><span>IP VISUAL SYSTEM</span>
+      </div>
+    </section>
+
+    <section id="service" class="section-blur px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-12 max-w-3xl">
+          <p class="mb-4 text-sm font-black tracking-[.28em] text-amber-200">SERVICE</p>
+          <h2 class="text-4xl font-black tracking-tight md:text-6xl">從一個想法，製作成可展示、可提案、可擴散的 AI MV。</h2>
+        </div>
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div class="soft-card rounded-[2rem] p-7">
+            <div class="mb-7 text-4xl">🎬</div>
+            <h3 class="text-xl font-black">MV 概念企劃</h3>
+            <p class="mt-4 leading-7 text-white/66">釐清歌曲核心、受眾定位、畫面風格與招商亮點，讓 MV 從一開始就具備商業溝通方向。</p>
+          </div>
+          <div class="soft-card rounded-[2rem] p-7">
+            <div class="mb-7 text-4xl">🧠</div>
+            <h3 class="text-xl font-black">AI 視覺生成</h3>
+            <p class="mt-4 leading-7 text-white/66">建立角色、場景、視覺符號與色彩系統，將抽象音樂轉化為可辨識的影像語言。</p>
+          </div>
+          <div class="soft-card rounded-[2rem] p-7">
+            <div class="mb-7 text-4xl">📱</div>
+            <h3 class="text-xl font-black">短影音延伸</h3>
+            <p class="mt-4 leading-7 text-white/66">拆解 MV 高光片段，延伸為 Reels、Shorts、TikTok 與社群宣傳素材。</p>
+          </div>
+          <div class="soft-card rounded-[2rem] p-7">
+            <div class="mb-7 text-4xl">🤝</div>
+            <h3 class="text-xl font-black">招商提案包裝</h3>
+            <p class="mt-4 leading-7 text-white/66">整理合作價值、曝光形式、品牌置入情境與提案簡報，協助對外洽談合作。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="advantage" class="bg-[#070716] px-5 py-24">
+      <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.95fr_1.05fr]">
+        <div>
+          <p class="mb-4 text-sm font-black tracking-[.28em] text-cyan-200">WHY AI MV</p>
+          <h2 class="text-4xl font-black leading-tight md:text-6xl">比傳統 MV 更快啟動，也更容易延伸商業合作。</h2>
+          <p class="mt-7 max-w-xl text-lg leading-8 text-white/65">AI MV 適合需要快速驗證視覺風格、製作宣傳片、打造企劃亮點或進行招商溝通的團隊。它不只是降低製作門檻，更重要的是讓音樂內容具備更完整的視覺包裝。</p>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="rounded-[2rem] border border-white/12 bg-white/[.06] p-7">
+            <div class="text-5xl font-black text-amber-200">3x</div>
+            <p class="mt-3 font-bold">提高社群內容延展性</p>
+            <p class="mt-2 text-sm leading-6 text-white/55">一支 MV 可拆成主視覺、短影音、海報、封面與提案素材。</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/12 bg-white/[.06] p-7">
+            <div class="text-5xl font-black text-cyan-200">AI</div>
+            <p class="mt-3 font-bold">快速建立視覺方向</p>
+            <p class="mt-2 text-sm leading-6 text-white/55">適合前期提案、Demo 企劃與品牌合作前的視覺溝通。</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/12 bg-white/[.06] p-7">
+            <div class="text-5xl font-black text-violet-200">IP</div>
+            <p class="mt-3 font-bold">可延伸角色與世界觀</p>
+            <p class="mt-2 text-sm leading-6 text-white/55">為音樂人或品牌建立長期可累積的視覺資產。</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/12 bg-white/[.06] p-7">
+            <div class="text-5xl font-black text-rose-200">$</div>
+            <p class="mt-3 font-bold">強化招商說服力</p>
+            <p class="mt-2 text-sm leading-6 text-white/55">讓合作方更容易理解置入方式、受眾情境與曝光價值。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="section-blur px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p class="mb-4 text-sm font-black tracking-[.28em] text-violet-200">PROCESS</p>
+            <h2 class="text-4xl font-black md:text-6xl">合作流程</h2>
+          </div>
+          <p class="max-w-xl leading-7 text-white/62">從歌曲資料到招商素材，我們用清楚的流程降低溝通成本，讓創意與商業目標同步前進。</p>
+        </div>
+        <div class="grid gap-5 md:grid-cols-4">
+          <div class="soft-card rounded-[2rem] p-7">
+            <span class="text-sm font-black text-amber-200">STEP 01</span>
+            <h3 class="mt-5 text-xl font-black">需求訪談</h3>
+            <p class="mt-4 leading-7 text-white/62">確認歌曲、受眾、預算、宣傳目標與合作對象。</p>
+          </div>
+          <div class="soft-card rounded-[2rem] p-7">
+            <span class="text-sm font-black text-amber-200">STEP 02</span>
+            <h3 class="mt-5 text-xl font-black">視覺提案</h3>
+            <p class="mt-4 leading-7 text-white/62">提出風格板、故事線、角色設定與關鍵畫面方向。</p>
+          </div>
+          <div class="soft-card rounded-[2rem] p-7">
+            <span class="text-sm font-black text-amber-200">STEP 03</span>
+            <h3 class="mt-5 text-xl font-black">AI 製作</h3>
+            <p class="mt-4 leading-7 text-white/62">完成分鏡影像生成、動態處理、剪輯節奏與字幕包裝。</p>
+          </div>
+          <div class="soft-card rounded-[2rem] p-7">
+            <span class="text-sm font-black text-amber-200">STEP 04</span>
+            <h3 class="mt-5 text-xl font-black">招商輸出</h3>
+            <p class="mt-4 leading-7 text-white/62">整理 MV、短版素材、主視覺與招商提案內容。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-[#070716] px-5 py-24">
+      <div class="mx-auto max-w-7xl rounded-[3rem] border border-white/15 bg-gradient-to-br from-white/12 via-white/[.06] to-white/[.03] p-8 backdrop-blur-2xl md:p-14">
+        <div class="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+          <div>
+            <p class="mb-4 text-sm font-black tracking-[.28em] text-amber-200">FOR PARTNERS</p>
+            <h2 class="text-4xl font-black leading-tight md:text-6xl">適合誰合作？</h2>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-3xl bg-white/10 p-6">
+              <h3 class="font-black">音樂人 / 唱片企劃</h3>
+              <p class="mt-3 text-sm leading-6 text-white/60">需要為新歌建立完整視覺與宣傳素材。</p>
+            </div>
+            <div class="rounded-3xl bg-white/10 p-6">
+              <h3 class="font-black">品牌主 / 行銷團隊</h3>
+              <p class="mt-3 text-sm leading-6 text-white/60">想結合音樂、影像與社群話題進行內容合作。</p>
+            </div>
+            <div class="rounded-3xl bg-white/10 p-6">
+              <h3 class="font-black">活動單位 / 展演團隊</h3>
+              <p class="mt-3 text-sm leading-6 text-white/60">需要舞台視覺、活動宣傳片或提案展示影片。</p>
+            </div>
+            <div class="rounded-3xl bg-white/10 p-6">
+              <h3 class="font-black">創作者 / IP 團隊</h3>
+              <p class="mt-3 text-sm leading-6 text-white/60">希望將角色、世界觀與音樂內容整合成商業企劃。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="relative px-5 py-28">
+      <div class="mx-auto max-w-5xl text-center">
+        <p class="mb-5 text-sm font-black tracking-[.28em] text-cyan-200">CONTACT</p>
+        <h2 class="text-4xl font-black leading-tight md:text-7xl">準備好讓你的音樂作品，被更多品牌看見了嗎？</h2>
+        <p class="mx-auto mt-7 max-w-2xl text-lg leading-8 text-white/68">留下合作需求，我們將協助你評估適合的 AI MV 製作方向、招商素材組合與宣傳延伸方式。</p>
+
+        <form class="mx-auto mt-12 grid max-w-3xl gap-4 rounded-[2.5rem] border border-white/15 bg-white/10 p-5 text-left backdrop-blur-2xl md:p-8">
+          <div class="grid gap-4 md:grid-cols-2">
+            <input class="rounded-2xl border border-white/15 bg-black/25 px-5 py-4 text-white outline-none placeholder:text-white/38 focus:border-amber-200" type="text" placeholder="姓名 / 單位名稱" />
+            <input class="rounded-2xl border border-white/15 bg-black/25 px-5 py-4 text-white outline-none placeholder:text-white/38 focus:border-amber-200" type="email" placeholder="Email" />
+          </div>
+          <input class="rounded-2xl border border-white/15 bg-black/25 px-5 py-4 text-white outline-none placeholder:text-white/38 focus:border-amber-200" type="text" placeholder="合作類型，例如：新歌 MV、品牌聯名、活動視覺、招商影片" />
+          <textarea class="min-h-36 rounded-2xl border border-white/15 bg-black/25 px-5 py-4 text-white outline-none placeholder:text-white/38 focus:border-amber-200" placeholder="簡單描述你的需求、預算範圍或希望達成的目標"></textarea>
+          <button type="button" class="shine-btn rounded-full bg-gradient-to-r from-amber-200 via-yellow-300 to-cyan-200 px-8 py-4 text-base font-black text-slate-950 transition hover:scale-[1.01]">送出合作需求</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 bg-[#070716] px-5 py-8 text-center text-sm text-white/45">
+    © 2026 AI MV Studio. Designed for AI music video production and partnership proposals.
+  </footer>
+</body>
+</html>
