@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quter | 讓每個插畫角色，都成為被記記住的品牌 IP</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FFFDF9',
+                            100: '#FFF8EC',
+                            200: '#FCE7C8',
+                        },
+                        lake: {
+                            100: '#E6F7F6',
+                            300: '#8EDDD6',
+                            400: '#6EC6C4',
+                            500: '#4FB2B0',
+                        },
+                        coral: {
+                            100: '#FFEFEA',
+                            400: '#FF9F7A',
+                            500: '#FF7F50',
+                        },
+                        ink: {
+                            700: '#263B4A',
+                            900: '#183B3A',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['PingFang TC', 'Heiti TC', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 基礎樣式微調 */
+        body {
+            font-family: 'PingFang TC', 'Heiti TC', 'Noto Sans TC', sans-serif;
+            color: #183B3A;
+            background-color: #FFF8EC;
+            overflow-x: hidden;
+        }
+
+        /* 漸層光暈背景 */
+        .glow-bg {
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(142, 221, 214, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 159, 122, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(252, 231, 200, 0.3) 0%, transparent 60%);
+        }
+
+        /* 卡片 Hover 漸層邊框與陰影效果 */
+        .hover-card {
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hover-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -15px rgba(24, 59, 58, 0.08);
+            border-color: #8EDDD6;
+        }
+
+        /* 波浪文字動畫相關 */
+        @keyframes waveText {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        .wave-char {
+            display: inline-block;
+            animation: waveText 3s ease-in-out infinite;
+        }
+
+        /* 玻璃擬態 */
+        .glass-panel {
+            background: rgba(255, 253, 249, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(252, 231, 200, 0.5);
+        }
+
+        /* 滾動動畫隱藏初始狀態 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 手繪點點與星形裝飾 */
+        .sparkle-handdraw {
+            position: relative;
+        }
+        .sparkle-handdraw::after {
+            content: "✦";
+            position: absolute;
+            color: #FF9F7A;
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body class="glow-bg min-h-screen relative selection:bg-lake-300 selection:text-ink-900">
+
+    <!-- 背景 Canvas 粒子連線特效 (溫暖淺色調) -->
+    <canvas id="particleCanvas" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none opacity-40"></canvas>
+
+    <!-- 固定式導覽列 (Sticky Navbar) -->
+    <nav class="sticky top-0 z-50 w-full glass-panel border-b border-cream-200 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- 品牌 Logo -->
+            <a href="#hero" class="flex items-center gap-2 group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-lake-300 to-coral-400 flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform">
+                    Q
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-2xl font-bold tracking-wider text-ink-900 font-sans">Quter</span>
+                    <span class="text-[9px] uppercase tracking-widest text-lake-500 font-medium -mt-1">Creator IP Partner</span>
+                </div>
+            </a>
+
+            <!-- 桌機版選單 -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#about" class="text-ink-700 hover:text-lake-500 font-medium transition-colors text-sm">關於 Quter</a>
+                <a href="#solutions" class="text-ink-700 hover:text-lake-500 font-medium transition-colors text-sm">AI 解決方案</a>
+                <a href="#services" class="text-ink-700 hover:text-lake-500 font-medium transition-colors text-sm">服務項目</a>
+                <a href="#cases" class="text-ink-700 hover:text-lake-500 font-medium transition-colors text-sm">創作者案例</a>
+                <a href="#process" class="text-ink-700 hover:text-lake-500 font-medium transition-colors text-sm">合作流程</a>
+                <a href="https://calendar.app.google/zqskQP2xeZq5VH2v8" target="_blank" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-lake-400 to-lake-300 text-ink-900 font-semibold text-sm shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300 flex items-center gap-1.5 border border-white/20">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> 預約諮詢
+                </a>
+            </div>
+
+            <!-- 手機版漢堡按鈕 -->
+            <button class="md:hidden p-2 rounded-lg text-ink-700 hover:bg-cream-200 transition-colors focus:outline-none" id="menuBtn">
+                <i data-lucide="menu" class="w-6 h-6" id="menuIcon"></i>
+            </button>
+        </div>
+
+        <!-- 手機版展開選單 -->
+        <div class="hidden md:hidden glass-panel border-t border-cream-200" id="mobileMenu">
+            <div class="px-6 py-6 flex flex-col gap-4">
+                <a href="#about" class="text-ink-700 hover:text-lake-500 font-medium text-base py-2 border-b border-cream-100/55" onclick="toggleMenu()">關於 Quter</a>
+                <a href="#solutions" class="text-ink-700 hover:text-lake-500 font-medium text-base py-2 border-b border-cream-100/55" onclick="toggleMenu()">AI 解決方案</a>
+                <a href="#services" class="text-ink-700 hover:text-lake-500 font-medium text-base py-2 border-b border-cream-100/55" onclick="toggleMenu()">服務項目</a>
+                <a href="#cases" class="text-ink-700 hover:text-lake-500 font-medium text-base py-2 border-b border-cream-100/55" onclick="toggleMenu()">創作者案例</a>
+                <a href="#process" class="text-ink-700 hover:text-lake-500 font-medium text-base py-2 border-b border-cream-100/55" onclick="toggleMenu()">合作流程</a>
+                <a href="https://calendar.app.google/zqskQP2xeZq5VH2v8" target="_blank" class="w-full py-3 rounded-xl bg-lake-400 text-ink-900 font-semibold text-center flex items-center justify-center gap-2 shadow-sm" onclick="toggleMenu()">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i> 預約諮詢
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首頁 Hero 區塊 -->
+    <section id="hero" class="relative min-h-[90vh] flex items-center pt-10 pb-20 px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- 左側文字與 CTA -->
+            <div class="lg:col-span-7 flex flex-col items-start gap-6 text-left relative z-10">
+                <!-- 手繪小亮點標籤 -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-coral-100 text-coral-500 border border-coral-400/20 text-xs font-bold tracking-wider">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-coral-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-coral-500"></span>
+                    </span>
+                    AI x 創作者品牌陪伴系統
+                </div>
+
+                <!-- 標題波浪動態顯示 -->
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-ink-900 leading-[1.25] tracking-tight font-sans" id="waveTitle">
+                    <!-- JavaScript 將在此處拆字插入並加上動畫 -->
+                </h1>
+
+                <p class="text-md sm:text-lg font-medium text-coral-500 font-mono tracking-wide -mt-2">
+                    Turn Every Illustration Character into a Memorable Brand IP
+                </p>
+
+                <p class="text-base sm:text-lg text-ink-700/95 max-w-xl leading-relaxed mt-2">
+                    Quter 陪伴插畫家、內容創作者與個人品牌，運用 AI 整理品牌定位、內容策略與商業化流程，讓創作不只是被看見，而是能被理解、被記住、被持續經營。
+                </p>
+
+                <!-- CTA 按鈕群組 -->
+                <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mt-4">
+                    <a href="https://calendar.app.google/zqskQP2xeZq5VH2v8" target="_blank" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-coral-400 to-coral-500 text-white font-bold text-base text-center shadow-lg hover:shadow-xl hover:shadow-coral-400/20 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                        預約品牌 AI 諮詢
+                    </a>
+                    <a href="#solutions" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/80 hover:bg-white text-ink-900 border border-cream-200 font-semibold text-base text-center shadow-sm hover:shadow-md hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-1">
+                        了解服務內容
+                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+                    </a>
+                </div>
+
+                <!-- 底部信任標籤 -->
+                <div class="flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-ink-700/60 font-medium mt-6 border-t border-cream-200/60 pt-4 w-full max-w-md">
+                    <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-4 h-4 text-lake-400"></i> 10年品牌實戰</span>
+                    <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-4 h-4 text-lake-400"></i> AI 流程導入</span>
+                    <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-4 h-4 text-lake-400"></i> 一對一顧問陪伴</span>
+                </div>
+            </div>
+
+            <!-- 右側插畫宇宙感視覺 -->
+            <div class="lg:col-span-5 relative flex items-center justify-center">
+                <!-- 背景漸層光暈發光球 -->
+                <div class="absolute w-72 h-72 rounded-full bg-gradient-to-tr from-lake-300 to-coral-400 opacity-30 blur-3xl -z-10 animate-pulse"></div>
+
+                <!-- 創作者宇宙主框架 -->
+                <div class="relative w-full max-w-[420px] aspect-square rounded-[2.5rem] p-6 glass-panel border-2 border-cream-200 shadow-xl flex items-center justify-center">
+                    
+                    <!-- 核心品牌節點 -->
+                    <div class="relative z-10 w-28 h-28 rounded-full bg-gradient-to-br from-white to-cream-100 border-4 border-lake-300 shadow-lg flex flex-col items-center justify-center p-3 text-center">
+                        <div class="w-8 h-8 rounded-lg bg-lake-100 flex items-center justify-center text-lake-500 mb-1">
+                            <i data-lucide="palette" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-black tracking-wider text-ink-900">Quter IP</span>
+                        <span class="text-[8px] text-coral-500 font-bold tracking-widest uppercase">Center</span>
+                    </div>
+
+                    <!-- 浮動內容標籤 1: Brand (左上) -->
+                    <div class="absolute top-10 left-10 p-3 rounded-2xl glass-panel border border-coral-400/30 shadow-md hover:scale-105 transition-all duration-300 flex items-center gap-2 animate-bounce" style="animation-duration: 4s;">
+                        <span class="w-6 h-6 rounded-full bg-coral-100 flex items-center justify-center text-xs">🏷️</span>
+                        <div class="flex flex-col">
+                            <span class="text-xs font-bold text-ink-900">Brand</span>
+                            <span class="text-[8px] text-ink-700/60">品牌定位</span>
+                        </div>
+                    </div>
+
+                    <!-- 浮動內容標籤 2: IP (右上) -->
+                    <div class="absolute top-16 right-12 p-3 rounded-2xl glass-panel border border-lake-300 shadow-md hover:scale-105 transition-all duration-300 flex items-center gap-2 animate-bounce" style="animation-duration: 5.5s;">
+                        <span class="w-6 h-6 rounded-full bg-lake-100 flex items-center justify-center text-xs">🎨</span>
+                        <div class="flex flex-col">
+                            <span class="text-xs font-bold text-ink-900">IP Growth</span>
+                            <span class="text-[8px] text-ink-700/60">角色商業化</span>
+                        </div>
+                    </div>
+
+                    <!-- 浮動內容標籤 3: Content (左下) -->
+                    <div class="absolute bottom-16 left-12 p-3 rounded-2xl glass-panel border border-lake-300 shadow-md hover:scale-105 transition-all duration-300 flex items-center gap-2 animate-bounce" style="animation-duration: 4.8s;">
+                        <span class="w-6 h-6 rounded-full bg-cream-200 flex items-center justify-center text-xs">📝</span>
+                        <div class="flex flex-col">
+                            <span class="text-xs font-bold text-ink-900">Content</span>
+                            <span class="text-[8px] text-ink-700/60">社群策略</span>
+                        </div>
+                    </div>
+
+                    <!-- 浮動內容標籤 4: AI Workflow (右下) -->
+                    <div class="absolute bottom-10 right-10 p-3 rounded-2xl bg-gradient-to-r from-lake-400 to-lake-300 text-ink-900 shadow-md hover:scale-105 transition-all duration-300 flex items-center gap-2 animate-bounce" style="animation-duration: 5.2s;">
+                        <span class="w-6 h-6 rounded-full bg-white/40 flex items-center justify-center text-xs">⚡</span>
+                        <div class="flex flex-col">
+                            <span class="text-xs font-bold">AI Workflow</span>
+                            <span class="text-[8px] opacity-80">效率提升</span>
+                        </div>
+                    </div>
+
+                    <!-- 手繪軌道連接線 (SVG) -->
+                    <svg class="absolute w-full h-full top-0 left-0 pointer-events-none" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 環繞虛線軌道 -->
+                        <circle cx="200" cy="200" r="120" stroke="#8EDDD6" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.4" />
+                        <circle cx="200" cy="200" r="160" stroke="#FF9F7A" stroke-width="1" stroke-dasharray="4 6" opacity="0.3" />
+                        
+                        <!-- 手繪流星/星星符號 -->
+                        <path d="M70 120 L75 115 L80 120 L75 125 Z" fill="#FF9F7A" opacity="0.7"/>
+                        <path d="M330 280 L333 277 L336 280 L333 283 Z" fill="#8EDDD6" opacity="0.8"/>
+                    </svg>
+
+                    <!-- 手寫小卡貼紙質感裝飾 -->
+                    <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-white border border-cream-200 px-4 py-1.5 rounded-full shadow-sm text-[11px] font-bold text-ink-700 flex items-center gap-1.5">
+                        <span>✨</span> 陪你走過 0 到 1 的品牌之路
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 關於 Quter 區塊 -->
+    <section id="about" class="py-24 px-6 bg-gradient-to-b from-cream-100 to-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-lake-500 font-bold uppercase tracking-widest text-sm">About Quter</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-ink-900 mt-2">從插畫品牌經營，到 AI 創作者陪伴系統</h2>
+                <div class="w-16 h-1 bg-coral-400 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- 左側：感性與專業兼具的故事 -->
+                <div class="lg:col-span-7 flex flex-col gap-6 reveal">
+                    <h3 class="text-xl md:text-2xl font-bold text-ink-900 flex items-center gap-2">
+                        <span class="text-2xl">🌱</span>
+                        「你不只需要工具，更需要一位懂創作的品牌教練。」
+                    </h3>
+                    
+                    <p class="text-base text-ink-700 leading-relaxed">
+                        Quter 以 <strong>10 年插畫品牌經營、創作者培訓與內容商業化經驗</strong>為基礎，提供專為插畫家、內容創作者與個人品牌打造的 AI 解決方案。
+                    </p>
+
+                    <p class="text-base text-ink-700 leading-relaxed">
+                        我們深刻理解創作者在經營品牌時常面臨的瓶頸：<strong>「作品有很多，但品牌定位不清楚」、「不知道該如何具體介紹自己」、「社群內容難以穩定產出」</strong>。我們不只是冷冰冰地導入 AI 技術，而是陪伴你重新整理定位、精煉社群流程與建構課程，讓 AI 成為最懂你的幕後品牌特助。
+                    </p>
+
+                    <!-- 手繪感插畫框 -->
+                    <div class="p-5 rounded-2xl bg-cream-50 border-2 border-dashed border-cream-200 text-ink-700 text-sm italic flex gap-3 items-start">
+                        <span class="text-xl">💡</span>
+                        <div>
+                            "AI 的本質是放大你的思維，而非取代你的靈魂。當我們把重複的工作流程交給 AI，你就能把珍貴的時間，留給創作最核心的感動。"
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：三大數據亮點卡片 -->
+                <div class="lg:col-span-5 flex flex-col gap-4 reveal">
+                    
+                    <!-- 亮點 1 -->
+                    <div class="p-6 rounded-2xl bg-white border border-cream-200 shadow-sm hover-card flex gap-4 items-center">
+                        <div class="w-14 h-14 rounded-xl bg-coral-100 flex items-center justify-center text-coral-500 flex-shrink-0">
+                            <i data-lucide="award" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-ink-900">10+ 年插畫品牌經驗</h4>
+                            <p class="text-sm text-ink-700/80 mt-1">深諳角色 IP 從零到一、實體商業化到線上變現的全套路徑。</p>
+                        </div>
+                    </div>
+
+                    <!-- 亮點 2 -->
+                    <div class="p-6 rounded-2xl bg-white border border-cream-200 shadow-sm hover-card flex gap-4 items-center">
+                        <div class="w-14 h-14 rounded-xl bg-lake-100 flex items-center justify-center text-lake-500 flex-shrink-0">
+                            <i data-lucide="users" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-ink-900">豐富創作者培訓實績</h4>
+                            <p class="text-sm text-ink-700/80 mt-1">精確診斷個人品牌瓶頸，打通內容架構、社群流程與商業溝通。</p>
+                        </div>
+                    </div>
+
+                    <!-- 亮點 3 -->
+                    <div class="p-6 rounded-2xl bg-white border border-cream-200 shadow-sm hover-card flex gap-4 items-center">
+                        <div class="w-14 h-14 rounded-xl bg-cream-200 flex items-center justify-center text-ink-700 flex-shrink-0">
+                            <i data-lucide="git-branch" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-ink-900">策略 × 流程 × AI 三位一體</h4>
+                            <p class="text-sm text-ink-700/80 mt-1">不談空泛理論，而是為你客製最親切、好上手的 AI 實戰工作流。</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- AI 解決方案區塊 -->
+    <section id="solutions" class="py-24 px-6 bg-white relative overflow-hidden">
+        <!-- 裝飾微光 -->
+        <div class="absolute w-96 h-96 rounded-full bg-lake-100 opacity-40 blur-3xl top-0 right-0 -z-10"></div>
+        
+        <div class="max-w-7xl mx-auto relative z-10">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-coral-500 font-bold uppercase tracking-widest text-sm">AI SOLUTIONS</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-ink-900 mt-2">AI 不是取代創作者，而是讓創作更容易被整理、被傳達、被經營</h2>
+                <div class="w-16 h-1 bg-lake-300 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <!-- 卡片網路結構 layout -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- 解決方案 1 -->
+                <div class="p-8 rounded-3xl bg-cream-100/30 border border-cream-200 hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-coral-100 text-coral-500 flex items-center justify-center mb-6">
+                            <i data-lucide="database" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">1. 品牌資料系統化</h3>
+                        <p class="text-ink-700 leading-relaxed text-sm sm:text-base">
+                            將創作者零散的個人故事、品牌理念、作品集理念、商品規格與常見問答整理成專屬的<strong>知識資料庫</strong>。當品牌資料系統化後，無論是寫文案還是與 AI 協作，都能瞬間產出極具一致性的高水準內容。
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-cream-200/60 flex items-center gap-2 text-xs text-ink-700/50">
+                        <i data-lucide="terminal" class="w-4 h-4"></i> 建立專屬品牌 Prompt 的根基
+                    </div>
+                </div>
+
+                <!-- 解決方案 2 -->
+                <div class="p-8 rounded-3xl bg-cream-100/30 border border-cream-200 hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-lake-100 text-lake-500 flex items-center justify-center mb-6">
+                            <i data-lucide="workflow" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">2. 內容產製流程優化</h3>
+                        <p class="text-ink-700 leading-relaxed text-sm sm:text-base">
+                            為你量身打造社群貼文、短影音腳本、電子報與商品銷售文案的生產架構。免除「面對空白螢幕發呆」的焦慮，透過 AI 輔助，讓穩定的發文節奏與內容品質不再成為心理與體力的重擔。
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-cream-200/60 flex items-center gap-2 text-xs text-ink-700/50">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> 釋放 70% 的低價值文字勞動
+                    </div>
+                </div>
+
+                <!-- 解決方案 3 -->
+                <div class="p-8 rounded-3xl bg-cream-100/30 border border-cream-200 hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-lake-100 text-lake-500 flex items-center justify-center mb-6">
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">3. 創作者 AI 工作流設計</h3>
+                        <p class="text-ink-700 leading-relaxed text-sm sm:text-base">
+                            依照你目前的軟體使用習慣與日常創作節奏，設計出一套「真正用得到且好上手」的 AI 協作習慣。拒絕生搬硬套與複雜的工程語法，給創作者一劑最溫和、有效率的流程改良處方。
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-cream-200/60 flex items-center gap-2 text-xs text-ink-700/50">
+                        <i data-lucide="smile" class="w-4 h-4"></i> 輕量化、無痛導入無障礙
+                    </div>
+                </div>
+
+                <!-- 解決方案 4 -->
+                <div class="p-8 rounded-3xl bg-cream-100/30 border border-cream-200 hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-coral-100 text-coral-500 flex items-center justify-center mb-6">
+                            <i data-lucide="trending-up" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">4. IP 商業化溝通</h3>
+                        <p class="text-ink-700 leading-relaxed text-sm sm:text-base">
+                            協助插畫角色與系列創作建立清晰、具商業吸引力的對外說法。當品牌與授權對象、合作廠商溝通時，能以最具邏輯、有共鳴的方式說明自己的價值，大幅提昇提案成交率。
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-cream-200/60 flex items-center gap-2 text-xs text-ink-700/50">
+                        <i data-lucide="briefcase" class="w-4 h-4"></i> 讓插畫從單一作品演變為永續商業 IP
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 服務項目區塊 -->
+    <section id="services" class="py-24 px-6 bg-gradient-to-b from-white to-cream-100 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-lake-500 font-bold uppercase tracking-widest text-sm">Our Services</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-ink-900 mt-2">核心服務項目</h2>
+                <div class="w-16 h-1 bg-coral-400 mx-auto mt-4 rounded-full"></div>
+                <p class="text-ink-700 mt-4 text-sm sm:text-base">
+                    針對創作者的不同發展階段，提供最專業的一站式品牌定位與 AI 效率方案。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- 服務 1 -->
+                <div class="p-8 rounded-3xl bg-white border border-cream-200 shadow-sm hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-coral-100 text-coral-500 flex items-center justify-center mb-5">
+                            <i data-lucide="target" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-ink-900 mb-2">品牌定位分析</h3>
+                        <p class="text-xs text-coral-500 font-bold mb-4">"梳理個人特色，建立清晰辨識度"</p>
+                        <ul class="space-y-2 text-sm text-ink-700/90">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 個人特質與優勢提煉</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 作品風格與核心受眾交叉對比</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 品牌溝通切角與核心金句設計</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 服務 2 -->
+                <div class="p-8 rounded-3xl bg-white border border-cream-200 shadow-sm hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-lake-100 text-lake-500 flex items-center justify-center mb-5">
+                            <i data-lucide="edit" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-ink-900 mb-2">內容企劃規劃</h3>
+                        <p class="text-xs text-lake-500 font-bold mb-4">"提升內容產出效率，保持語調一致"</p>
+                        <ul class="space-y-2 text-sm text-ink-700/90">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 社群貼文主題與短影音架構</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 品牌故事與電子報內容企劃</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 內容主軸年度與季度規劃</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 服務 3 -->
+                <div class="p-8 rounded-3xl bg-white border border-cream-200 shadow-sm hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-cream-200 text-ink-700 flex items-center justify-center mb-5">
+                            <i data-lucide="calendar" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-ink-900 mb-2">社群經營流程設計</h3>
+                        <p class="text-xs text-ink-700 font-bold mb-4">"告別靈感枯竭，建立可持續循環"</p>
+                        <ul class="space-y-2 text-sm text-ink-700/90">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 靈感採集與選題機制建立</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 高效文案範本與發文節奏設定</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 核心讀者互動與數據回饋檢視</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 服務 4 -->
+                <div class="p-8 rounded-3xl bg-white border border-cream-200 shadow-sm hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-cream-200 text-ink-700 flex items-center justify-center mb-5">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-ink-900 mb-2">線上課程架構規劃</h3>
+                        <p class="text-xs text-ink-700 font-bold mb-4">"將專業能力，轉化為實質變現方案"</p>
+                        <ul class="space-y-2 text-sm text-ink-700/90">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 知識點盤點與大綱單元安排</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 學習路徑規劃與核心價值萃取</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 課程提案與募資銷售文案撰寫</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 服務 5 -->
+                <div class="p-8 rounded-3xl bg-white border border-cream-200 shadow-sm hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-coral-100 text-coral-500 flex items-center justify-center mb-5">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-ink-900 mb-2">商品銷售文案優化</h3>
+                        <p class="text-xs text-coral-500 font-bold mb-4">"打動潛在藏家，讓喜愛化為行動"</p>
+                        <ul class="space-y-2 text-sm text-ink-700/90">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 插畫周邊、畫冊、服務專屬介紹</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 精確高轉換率的 Landing Page 優化</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 社群廣告、銷售電子郵件精準撰寫</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 服務 6 -->
+                <div class="p-8 rounded-3xl bg-white border border-cream-200 shadow-sm hover-card flex flex-col justify-between reveal">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-lake-100 text-lake-500 flex items-center justify-center mb-5">
+                            <i data-lucide="copy" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-ink-900 mb-2">創作者品牌資料整理</h3>
+                        <p class="text-xs text-lake-500 font-bold mb-4">"可重複調用的核心品牌庫"</p>
+                        <ul class="space-y-2 text-sm text-ink-700/90">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 品牌基本介紹、FAQs 大百科整理</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 收費項目與商業授權規格系統化</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-lake-400 mt-0.5 flex-shrink-0"></i> 結構化 Markdown 文件儲存</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 服務 7 (置中滿寬，橫向排列在下方或作為特色) -->
+                <div class="p-8 rounded-3xl bg-gradient-to-r from-lake-100 to-cream-100 border border-lake-300 md:col-span-2 lg:col-span-3 shadow-md reveal">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-white text-lake-500 flex items-center justify-center shadow-sm flex-shrink-0">
+                                <i data-lucide="messages-square" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-ink-900">創作者長期陪伴顧問服務</h3>
+                                <p class="text-sm text-ink-700/80 mt-1">依照創作者或團隊需求，客製年度經營方向，一對一輔助決策，降低內耗並持續優化成果。</p>
+                            </div>
+                        </div>
+                        <a href="https://calendar.app.google/zqskQP2xeZq5VH2v8" target="_blank" class="px-6 py-3 rounded-full bg-ink-900 hover:bg-ink-700 text-white text-sm font-bold shadow-md transition-all whitespace-nowrap self-stretch md:self-auto text-center">
+                            索取顧問報價
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 創作者案例/對號入座區塊 -->
+    <section id="cases" class="py-24 px-6 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-coral-500 font-bold uppercase tracking-widest text-sm">Who We Help</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-ink-900 mt-2">這套服務適合哪些創作者？</h2>
+                <div class="w-16 h-1 bg-lake-300 mx-auto mt-4 rounded-full"></div>
+                <p class="text-ink-700 mt-4 text-sm sm:text-base">
+                    別擔心自己目前的粉絲量多寡，只要你對「創作與經營」有熱情，你就是我們想陪伴的對象。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+                
+                <!-- 卡片 1: 插畫家 -->
+                <div class="p-6 rounded-3xl bg-cream-50 border border-cream-200/80 hover:bg-white hover:border-coral-400/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="text-3xl mb-4">🎨</div>
+                        <h4 class="text-lg font-bold text-ink-900 mb-2">插畫家</h4>
+                        <p class="text-sm text-ink-700/90 leading-relaxed">
+                            擁有精美的作品與深受喜愛的角色，但始終不知道該如何建立長遠的品牌定位，也缺乏一條清晰的 IP 商業化與授權變現路徑。
+                        </p>
+                    </div>
+                    <div class="text-xs font-bold text-coral-500 mt-6 flex items-center gap-1">
+                        目標：角色商品與商業化 IP <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </div>
+                </div>
+
+                <!-- 卡片 2: 內容創作者 -->
+                <div class="p-6 rounded-3xl bg-cream-50 border border-cream-200/80 hover:bg-white hover:border-lake-400/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="text-3xl mb-4">✍️</div>
+                        <h4 class="text-lg font-bold text-ink-900 mb-2">內容創作者</h4>
+                        <p class="text-sm text-ink-700/90 leading-relaxed">
+                            想穩定經營社群，建立與受眾的深層連結，但總是卡在不知道要寫什麼、寫不出好文案，或每次發文都耗費掉過多時間心力。
+                        </p>
+                    </div>
+                    <div class="text-xs font-bold text-lake-500 mt-6 flex items-center gap-1">
+                        目標：高效企劃與自動化流程 <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </div>
+                </div>
+
+                <!-- 卡片 3: 想開課的創作者 -->
+                <div class="p-6 rounded-3xl bg-cream-50 border border-cream-200/80 hover:bg-white hover:border-coral-400/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="text-3xl mb-4">💡</div>
+                        <h4 class="text-lg font-bold text-ink-900 mb-2">想開課的創作者</h4>
+                        <p class="text-sm text-ink-700/90 leading-relaxed">
+                            在自身領域累積了卓越的專業能力，想推出線上或實體課程，卻不知如何有系統地梳理混亂的內容大綱，也寫不出吸睛的銷售頁文案。
+                        </p>
+                    </div>
+                    <div class="text-xs font-bold text-coral-500 mt-6 flex items-center gap-1">
+                        目標：結構化課程與高轉換文案 <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </div>
+                </div>
+
+                <!-- 卡片 4: 個人品牌經營者 -->
+                <div class="p-6 rounded-3xl bg-cream-50 border border-cream-200/80 hover:bg-white hover:border-lake-400/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="text-3xl mb-4">⚡</div>
+                        <h4 class="text-lg font-bold text-ink-900 mb-2">個人品牌經營者</h4>
+                        <p class="text-sm text-ink-700/90 leading-relaxed">
+                            渴求利用 AI 工具來提昇日常工作效率，但網路上的教學太瑣碎複雜。需要一套完全客製化、能無縫扣合自身流程的日常 AI 協作法。
+                        </p>
+                    </div>
+                    <div class="text-xs font-bold text-lake-500 mt-6 flex items-center gap-1">
+                        目標：解放時間與打造AI虛擬特助 <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </div>
+                </div>
+
+                <!-- 卡片 5: 小型創作團隊 -->
+                <div class="p-6 rounded-3xl bg-cream-50 border border-cream-200/80 hover:bg-white hover:border-ink-900/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="text-3xl mb-4">🤝</div>
+                        <h4 class="text-lg font-bold text-ink-900 mb-2">小型創作團隊</h4>
+                        <p class="text-sm text-ink-700/90 leading-relaxed">
+                            面臨團隊擴大，需要統整品牌內部混亂的對外介紹、合約說明與常見問題，讓每位夥伴產出的溝通內容都保持完美的一致性。
+                        </p>
+                    </div>
+                    <div class="text-xs font-bold text-ink-900 mt-6 flex items-center gap-1">
+                        目標：品牌溝通資料共享與系統化 <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 合作流程區塊 -->
+    <section id="process" class="py-24 px-6 bg-gradient-to-b from-white to-cream-100 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="text-center max-w-3xl mx-auto mb-20 reveal">
+                <span class="text-lake-500 font-bold uppercase tracking-widest text-sm">Working Process</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-ink-900 mt-2">專業陪伴，四步實現 IP 成長</h2>
+                <div class="w-16 h-1 bg-coral-400 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <!-- 四步驟橫向/縱向流程 -->
+            <div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                
+                <!-- 連接線 (桌機版顯示) -->
+                <div class="hidden lg:block absolute top-1/2 left-0 right-0 h-0.5 bg-dashed border-t-2 border-dashed border-cream-200 -translate-y-12 -z-10"></div>
+
+                <!-- Step 1 -->
+                <div class="bg-white p-8 rounded-3xl border border-cream-200 shadow-sm relative reveal">
+                    <div class="absolute -top-6 left-8 w-12 h-12 rounded-2xl bg-coral-400 text-white font-bold text-lg flex items-center justify-center shadow-md">
+                        1
+                    </div>
+                    <div class="pt-2">
+                        <span class="text-xs font-bold text-coral-500 uppercase tracking-widest block mb-1">Step 1</span>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">品牌現況盤點</h3>
+                        <p class="text-sm text-ink-700 leading-relaxed">
+                            深入了解你目前累積的作品、社群狀態、現有商品或專業，釐清困擾你最久的痛點與預期達成的商業目標。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-white p-8 rounded-3xl border border-cream-200 shadow-sm relative reveal">
+                    <div class="absolute -top-6 left-8 w-12 h-12 rounded-2xl bg-lake-400 text-ink-900 font-bold text-lg flex items-center justify-center shadow-md">
+                        2
+                    </div>
+                    <div class="pt-2">
+                        <span class="text-xs font-bold text-lake-500 uppercase tracking-widest block mb-1">Step 2</span>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">定位與內容策略整理</h3>
+                        <p class="text-sm text-ink-700 leading-relaxed">
+                            協助你從龐雜的資訊中梳理出最精準的品牌定位、核心價值，規劃具有高辨識度的對外說法與內容大綱策略。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-white p-8 rounded-3xl border border-cream-200 shadow-sm relative reveal">
+                    <div class="absolute -top-6 left-8 w-12 h-12 rounded-2xl bg-cream-200 text-ink-900 font-bold text-lg flex items-center justify-center shadow-md">
+                        3
+                    </div>
+                    <div class="pt-2">
+                        <span class="text-xs font-bold text-ink-700 uppercase tracking-widest block mb-1">Step 3</span>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">AI 工作流程設計</h3>
+                        <p class="text-sm text-ink-700 leading-relaxed">
+                            為你客製最溫和、低門檻的 AI 協作工作流。將 AI 導入品牌庫、內容撰寫、腳本編排中，無痛提升每日產能。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-white p-8 rounded-3xl border border-cream-200 shadow-sm relative reveal">
+                    <div class="absolute -top-6 left-8 w-12 h-12 rounded-2xl bg-ink-900 text-white font-bold text-lg flex items-center justify-center shadow-md">
+                        4
+                    </div>
+                    <div class="pt-2">
+                        <span class="text-xs font-bold text-ink-700 uppercase tracking-widest block mb-1">Step 4</span>
+                        <h3 class="text-xl font-bold text-ink-900 mb-3">持續優化與顧問陪伴</h3>
+                        <p class="text-sm text-ink-700 leading-relaxed">
+                            我們不只提供策略，更會在實際執行中與你一同微調，建立穩定的工作節奏，陪伴你的角色 IP 持續發光發熱。
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 核心產品與技術解決方案 -->
+    <section class="py-20 px-6 bg-gradient-to-b from-white to-cream-100 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                <span class="text-lake-500 font-bold uppercase tracking-widest text-sm">Core Products & Solutions</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-ink-900 mt-2">核心產品與技術解決方案</h2>
+                <div class="w-16 h-1 bg-coral-400 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-3xl bg-white border border-cream-200 shadow-sm hover-card p-7 reveal">
+                    <div class="w-14 h-14 rounded-2xl bg-coral-100 text-coral-500 flex items-center justify-center mb-5">
+                        <i class="fa-brands fa-instagram text-2xl"></i>
+                    </div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-coral-500 mb-2">品牌社群學習圈</p>
+                    <h3 class="text-xl font-bold text-ink-900 mb-3">透過插畫設計，讓你的作品被看見、被記住</h3>
+                    <p class="text-sm text-ink-700 leading-relaxed mb-4">
+                        訂閱 Quter 創作者品牌學習圈，跟著我們一起整理插畫角色、品牌定位、社群內容與 AI 工作流程，讓你的創作不只是發布作品，而是逐步累積成能被辨識、被記住、能持續經營的個人品牌。
+                    </p>
+                    <a href="https://www.instagram.com/knowknowumi_brainplanet/" target="_blank" class="inline-flex items-center gap-2 text-sm font-semibold text-lake-500 hover:text-lake-600 transition-colors">
+                        前往 Instagram
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="rounded-3xl bg-white border border-cream-200 shadow-sm hover-card p-7 reveal">
+                    <div class="w-14 h-14 rounded-2xl bg-lake-100 text-lake-500 flex items-center justify-center mb-5">
+                        <i class="fa-solid fa-palette text-2xl"></i>
+                    </div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-lake-500 mb-2">角色品牌定位</p>
+                    <h3 class="text-xl font-bold text-ink-900 mb-3">插畫角色 IP 形象重整</h3>
+                    <p class="text-sm text-ink-700 leading-relaxed">
+                        從角色氣質、視覺語言、價值主張到對外說法，協助你建立具有辨識度的個人品牌框架，讓作品能成為一個可被記憶與延伸的 IP。
+                    </p>
+                </div>
+
+                <div class="rounded-3xl bg-white border border-cream-200 shadow-sm hover-card p-7 reveal">
+                    <div class="w-14 h-14 rounded-2xl bg-cream-200 text-ink-900 flex items-center justify-center mb-5">
+                        <i class="fa-solid fa-robot text-2xl"></i>
+                    </div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-ink-700 mb-2">AI 工作流程</p>
+                    <h3 class="text-xl font-bold text-ink-900 mb-3">內容與商業化效率加速器</h3>
+                    <p class="text-sm text-ink-700 leading-relaxed">
+                        將品牌文案、社群內容、課程介紹與商品描述整理成可重複使用的 AI 工作流，讓你更快產出一致、可辨識的內容與營運素材。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 我的聯絡方式與需求表單 -->
+    <section class="py-20 px-6 bg-gradient-to-b from-white to-cream-100 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                <span class="text-lake-500 font-bold uppercase tracking-widest text-sm">Contact & Inquiry</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-ink-900 mt-2">我的聯絡方式與需求表單</h2>
+                <div class="w-16 h-1 bg-coral-400 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                <div class="rounded-3xl bg-white border border-cream-200 shadow-sm p-7 reveal">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 rounded-2xl bg-cream-200 text-ink-900 flex items-center justify-center">
+                            <i class="fa-solid fa-gear text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-[0.2em] text-lake-500">Dependencies</p>
+                            <h3 class="text-xl font-bold text-ink-900">多元社群圖示配置</h3>
+                        </div>
+                    </div>
+                    <p class="text-sm text-ink-700 leading-relaxed mb-6">
+                        以外部依賴庫風格排列，快速找到我各平台的聯絡入口。
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="https://linktr.ee/knowknowumi?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQPOTM2NjE5NzQzMzkyNDU5AAGnnG5uEt2zeQePeWCLn9-p58dWHMJMJcLVRTHlp7fgQ97pFPu5jX0T-FDlwVU_aem_rX6UGYQsn7qr5CbGdrb42g" target="_blank" class="group rounded-2xl border border-cream-200 bg-cream-50 hover-card p-4 text-center">
+                            <div class="w-12 h-12 mx-auto rounded-xl bg-white border border-cream-200 flex items-center justify-center text-lake-500 mb-3">
+                                <i class="fa-solid fa-link text-lg"></i>
+                            </div>
+                            <p class="text-sm font-bold text-ink-900">Linktree</p>
+                            <p class="text-[10px] text-ink-700/60">開啟連結</p>
+                        </a>
+
+                        <a href="https://www.facebook.com/KnowKnowUmi/" target="_blank" class="group rounded-2xl border border-cream-200 bg-cream-50 hover-card p-4 text-center">
+                            <div class="w-12 h-12 mx-auto rounded-xl bg-white border border-cream-200 flex items-center justify-center text-[#1877F2] mb-3">
+                                <i class="fa-brands fa-facebook-f text-lg"></i>
+                            </div>
+                            <p class="text-sm font-bold text-ink-900">Facebook</p>
+                            <p class="text-[10px] text-ink-700/60">開啟連結</p>
+                        </a>
+
+                        <a href="https://www.instagram.com/knowknowumi_brainplanet/" target="_blank" class="group rounded-2xl border border-cream-200 bg-cream-50 hover-card p-4 text-center sm:col-span-2">
+                            <div class="w-12 h-12 mx-auto rounded-xl bg-white border border-cream-200 flex items-center justify-center text-[#E4405F] mb-3">
+                                <i class="fa-brands fa-instagram text-lg"></i>
+                            </div>
+                            <p class="text-sm font-bold text-ink-900">Instagram</p>
+                            <p class="text-[10px] text-ink-700/60">開啟連結</p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl bg-white border border-cream-200 shadow-sm p-7 reveal flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-coral-100 text-coral-500 flex items-center justify-center">
+                                <i class="fa-solid fa-file-pen text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-[0.2em] text-coral-500">Form</p>
+                                <h3 class="text-xl font-bold text-ink-900">填寫需求表單</h3>
+                            </div>
+                        </div>
+                        <p class="text-sm text-ink-700 leading-relaxed mb-6">
+                            想要整理角色品牌、內容策略、或 AI 工作流程，歡迎直接填寫需求表單。我會先看需求類型，再幫你建議最適合的服務方向。
+                        </p>
+
+                        <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 space-y-3 text-sm text-ink-700">
+                            <div class="flex items-start gap-2">
+                                <i class="fa-solid fa-circle-check text-lake-500 mt-1"></i>
+                                <span>可快速描述你的品牌目前狀態與想解決的問題。</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <i class="fa-solid fa-circle-check text-lake-500 mt-1"></i>
+                                <span>適合用來安排專屬諮詢、內容策略或 AI 流程診斷。</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <i class="fa-solid fa-circle-check text-lake-500 mt-1"></i>
+                                <span>填寫完成後會直接跳轉到 Google Form，方便你立即提交。</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLScPqyFnXGWTjwJ1ddyoovxvxfwXNeuZ93sZRLI6mcxfYuzL1A/viewform?usp=publish-editor" target="_blank" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-coral-400 to-coral-500 text-white font-bold shadow-md hover:shadow-lg hover:scale-[1.02] transition-all">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            填寫需求表單
+                        </a>
+                        <a href="https://calendar.app.google/zqskQP2xeZq5VH2v8" target="_blank" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white border border-cream-200 text-ink-900 font-semibold hover:bg-cream-50 transition-colors">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            直接預約
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 預約諮詢 CTA 區塊 -->
+    <section id="cta" class="py-28 px-6 bg-white relative overflow-hidden">
+        
+        <!-- 背景漸層光暈 -->
+        <div class="absolute w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-lake-100 to-coral-100 opacity-50 blur-3xl -top-20 -left-20 -z-10"></div>
+        <div class="absolute w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-cream-200 to-lake-100 opacity-40 blur-3xl -bottom-20 -right-20 -z-10"></div>
+
+        <div class="max-w-4xl mx-auto text-center relative z-10 reveal">
+            <!-- 小貼紙裝飾 -->
+            <div class="inline-block px-4 py-1 rounded-full bg-cream-100 border border-coral-400/30 text-coral-500 font-bold text-xs mb-6">
+                ✨ 開始你的 IP 孵化計畫
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-ink-900 leading-tight mb-6 max-w-2xl mx-auto">
+                讓你的角色，不只是一張作品，而是一個能被記住的品牌
+            </h2>
+
+            <p class="text-base sm:text-lg text-ink-700/90 leading-relaxed max-w-2xl mx-auto mb-10">
+                如果你正在思考如何整理作品、經營社群、建立課程、銷售商品，或想知道 AI 如何實際放進創作者工作流程，Quter 可以陪你一起把想法整理成更清楚的品牌路徑。
+            </p>
+
+            <!-- 設計要求的特殊互動 CTA 按鈕 -->
+            <div class="flex flex-col items-center gap-3">
+                <a href="https://calendar.app.google/zqskQP2xeZq5VH2v8" target="_blank" 
+                   class="group relative inline-flex flex-col items-center justify-center px-10 py-5 rounded-full bg-white/75 backdrop-blur-md border border-lake-300 text-ink-900 font-extrabold text-lg sm:text-xl transition-all duration-500 hover:bg-lake-300 hover:border-lake-400 hover:shadow-2xl hover:shadow-lake-300/40 hover:-translate-y-1 active:scale-95"
+                   id="ctaInteractiveBtn">
+                    
+                    <span>預約品牌 AI 諮詢</span>
+                    
+                    <!-- Hover 時顯示的小狀態字眼 -->
+                    <span class="text-[9px] uppercase tracking-widest text-ink-700/60 font-bold max-h-0 opacity-0 overflow-hidden group-hover:max-h-5 group-hover:opacity-100 group-hover:mt-1 transition-all duration-500">
+                        Status: Ready to Connect
+                    </span>
+                    
+                    <!-- 外圍柔和光暈特效 -->
+                    <div class="absolute inset-0 -z-10 rounded-full opacity-0 group-hover:opacity-100 bg-lake-300/50 blur-xl transition-opacity duration-500"></div>
+                </a>
+                
+                <p class="text-xs text-ink-700/50 mt-2 flex items-center gap-1">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> 免費進行首次 30 分鐘策略對接盤點
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 頁尾 Footer -->
+    <footer class="bg-ink-900 text-white/90 pt-20 pb-10 px-6 relative overflow-hidden">
+        
+        <!-- 背景網格微光 -->
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:30px_30px] opacity-20"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10 grid grid-cols-1 md:grid-cols-12 gap-12 border-b border-white/10 pb-16">
+            
+            <!-- 品牌說明 -->
+            <div class="md:col-span-5 flex flex-col items-start gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-lake-300 to-coral-400 flex items-center justify-center text-white font-black text-xl">
+                        Q
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-2xl font-bold tracking-wider text-white">Quter</span>
+                        <span class="text-[9px] uppercase tracking-widest text-lake-300 font-medium -mt-1">AI Creator Branding Partner</span>
+                    </div>
+                </div>
+                <p class="text-sm text-white/60 leading-relaxed max-w-sm mt-2">
+                    讓創作者的想法，被整理、被理解、被記住。我們深信，每一位創作者都蘊含著獨特的品牌宇宙，AI 則是助你飛躍的溫暖推進器。
+                </p>
+            </div>
+
+            <!-- 快捷導航 -->
+            <div class="md:col-span-3 flex flex-col gap-4">
+                <h4 class="text-sm font-bold text-lake-300 uppercase tracking-widest">探索服務</h4>
+                <ul class="space-y-2 text-sm text-white/60">
+                    <li><a href="#about" class="hover:text-white transition-colors">關於 Quter</a></li>
+                    <li><a href="#solutions" class="hover:text-white transition-colors">AI 解決方案</a></li>
+                    <li><a href="#services" class="hover:text-white transition-colors">客製服務項目</a></li>
+                    <li><a href="#cases" class="hover:text-white transition-colors">適合對象情境</a></li>
+                    <li><a href="#process" class="hover:text-white transition-colors">陪伴合作流程</a></li>
+                </ul>
+            </div>
+
+            <!-- 預約諮詢與聯絡 -->
+            <div class="md:col-span-4 flex flex-col gap-4">
+                <h4 class="text-sm font-bold text-coral-400 uppercase tracking-widest">與 Quter 取得聯繫</h4>
+                <p class="text-sm text-white/60 leading-relaxed">
+                    我們提供 30 分鐘的一對一視訊對談，初步診斷你的 IP 經營現狀，並為你描繪下一步的 AI 優化方向。
+                </p>
+                <a href="https://calendar.app.google/zqskQP2xeZq5VH2v8" target="_blank" class="inline-flex items-center gap-2 text-sm font-bold text-lake-300 hover:text-lake-100 transition-colors mt-2">
+                    立即前往預約 Google Calendar 系統 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+        </div>
+
+        <!-- 版權與免責 -->
+        <div class="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40 relative z-10">
+            <p>© 2026 Quter. All rights reserved.</p>
+            <div class="flex items-center gap-4">
+                <span>溫暖陪伴 • AI 賦能 • IP 成長</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript 動態與互動 -->
+    <script>
+        // 1. 初始化 Lucide 圖標
+        lucide.createIcons();
+
+        // 2. 主標題「波浪滑動」進場與持續動畫
+        const rawTitle = "讓每個插畫角色，都成為被記住的品牌 IP";
+        const titleContainer = document.getElementById('waveTitle');
+        
+        // 拆解字詞並套用不同動畫延遲，營造優雅的波浪律動感
+        titleContainer.innerHTML = Array.from(rawTitle).map((char, index) => {
+            // 對標點符號與特定詞彙做不破壞閱讀的拆解
+            const delay = (index * 0.1).toFixed(1);
+            return `<span class="wave-char" style="animation-delay: ${delay}s">${char}</span>`;
+        }).join('');
+
+        // 3. 手機版漢堡選單開關
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuIcon = document.getElementById('menuIcon');
+
+        function toggleMenu() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+                menuIcon.setAttribute('data-lucide', 'x');
+            } else {
+                mobileMenu.classList.add('hidden');
+                menuIcon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons(); // 重新整理圖標
+        }
+
+        menuBtn.addEventListener('click', toggleMenu);
+
+        // 4. Intersection Observer 滑動進場動畫
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // 觀測到後即可停止重複觀測
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // 5. Canvas 粒子連線特效 (極輕盈、溫馨淺色)
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const maxParticles = 40; // 粒子數量，避免雜亂
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < maxParticles; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    size: Math.random() * 2 + 1,
+                    // 粒子顏色使用溫和藍綠與柔粉色
+                    color: i % 2 === 0 ? 'rgba(110, 198, 196, 0.45)' : 'rgba(255, 159, 122, 0.35)'
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 繪製粒子連線
+            for (let i = 0; i < particles.length; i++) {
+                const p1 = particles[i];
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                    if (dist < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        // 線條漸變
+                        ctx.strokeStyle = `rgba(142, 221, 214, ${(1 - dist / 150) * 0.15})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // 繪製粒子圓點
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                // 移動
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // 邊界碰撞檢測
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+            });
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        window.onload = function() {
+            initCanvas();
+            drawParticles();
+        };
+
+        // 6. 導覽列滾動時淡出陰影與縮小高度
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md', 'h-16');
+                navbar.classList.remove('h-20');
+            } else {
+                navbar.classList.remove('shadow-md', 'h-16');
+                navbar.classList.add('h-20');
+            }
+        });
+    </script>
+</body>
+</html>
